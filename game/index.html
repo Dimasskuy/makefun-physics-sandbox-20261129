@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TUMBLEWORKS — Bengkel Runtuh</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #17130f;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f3ead9; }
+  #topbar { position: fixed; top: 0; left: 0; right: 0; height: 48px; display: flex;
+    align-items: center; gap: 14px; padding: 0 14px; background: #241b12;
+    border-bottom: 2px solid #4a3520; z-index: 10; }
+  #topbar h1 { font-size: 17px; margin: 0; letter-spacing: 1px; color: #ffd23c; white-space: nowrap; }
+  #hud-mode { font-size: 13px; color: #f3ead9; white-space: nowrap; }
+  #hud-score { font-size: 13px; font-weight: 700; color: #7dd87d; white-space: nowrap; }
+  #hud-info { margin-left: auto; font-size: 12px; color: #c9b797; white-space: nowrap; }
+  #toolbar { position: fixed; top: 48px; left: 0; bottom: 0; width: 208px; overflow-y: auto;
+    background: #2a2016; border-right: 2px solid #4a3520; padding: 10px; z-index: 10; }
+  #toolbar h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: #c9a86a; margin: 12px 0 6px; }
+  #toolbar h2:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font-family: inherit; font-size: 12px; font-weight: 600; color: #f3ead9;
+    background: #4a3520; border: 2px solid #6b4d2c; border-radius: 8px;
+    padding: 7px 9px; cursor: pointer; }
+  button:hover { background: #5d452a; }
+  button.active { background: #ffd23c; color: #241b12; border-color: #ffd23c; }
+  button.wide { width: 100%; text-align: left; }
+  .swatch { width: 34px; height: 34px; border-radius: 8px; padding: 0; font-size: 15px;
+    border: 2px solid rgba(255,255,255,0.25); }
+  .swatch.active { border-color: #fff; outline: 2px solid #ffd23c; }
+  .swatch .dot { display: block; width: 14px; height: 14px; border-radius: 50%; margin: 0 auto 1px; }
+  .swatch small { display: block; font-size: 8px; font-weight: 600; }
+  #toolbar label { font-size: 12px; color: #c9b797; display: block; margin: 4px 0 2px; }
+  #toolbar input[type="range"] { width: 100%; accent-color: #ffd23c; }
+  #hint { position: fixed; left: 208px; right: 0; bottom: 0; height: 26px; z-index: 10;
+    display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: #e8dcc3;
+    background: rgba(20, 14, 8, 0.85); }
+  #stage { position: fixed; top: 48px; left: 208px; right: 0; bottom: 26px; }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="topbar">
+  <h1>🔧 TUMBLEWORKS</h1>
+  <span id="hud-mode">TUMBLEWORKS — Bebas</span>
+  <span id="hud-score">Skor terbaik 0</span>
+  <span id="hud-info"></span>
+  <button id="pause-btn" title="Jeda (P)">⏸ Jeda (P)</button>
+</div>
+<aside id="toolbar" aria-label="Toolbar bangun">
+  <h2>Bentuk (1–5)</h2>
+  <div class="row">
+    <button data-shape="box" title="Kotak (1)">▣ Kotak</button>
+    <button data-shape="plank" title="Balok (2)">▬ Balok</button>
+    <button data-shape="tri" title="Segitiga (3)">△ Segitiga</button>
+    <button data-shape="ball" title="Bola (4)">● Bola</button>
+    <button data-shape="wheel" title="Roda (5)">◉ Roda</button>
+  </div>
+  <h2>Material (M = ganti)</h2>
+  <div class="row">
+    <button class="swatch" data-material="wood" title="Kayu — ringan, bisa patah" style="background:#b07a3e"><span class="dot" style="background:#d9a55f"></span><small>Kayu</small></button>
+    <button class="swatch" data-material="stone" title="Batu — berat dan kuat" style="background:#8d9299"><span class="dot" style="background:#b4b9bf"></span><small>Batu</small></button>
+    <button class="swatch" data-material="rubber" title="Karet — memantul tinggi" style="background:#c23b4e"><span class="dot" style="background:#e86a7a"></span><small>Karet</small></button>
+    <button class="swatch" data-material="steel" title="Baja — sangat berat" style="background:#5d6b7a"><span class="dot" style="background:#8fa0b3"></span><small>Baja</small></button>
+    <button class="swatch" data-material="ice" title="Es — licin sekali" style="background:#a8d8e8"><span class="dot" style="background:#dcf2fa"></span><small>Es</small></button>
+    <button class="swatch" data-material="balloon" title="Balon — naik ke atas" style="background:#e8a13c"><span class="dot" style="background:#f7c877"></span><small>Balon</small></button>
+    <button class="swatch" data-material="bomb" title="Bom — meledak saat benturan keras" style="background:#23232b"><span class="dot" style="background:#4a4a58"></span><small>Bom</small></button>
+  </div>
+  <h2>Alat (Q/W/E/C)</h2>
+  <div class="row">
+    <button data-tool="drag" title="Seret body, lepas untuk lempar (Q)">✋ Pindah</button>
+    <button data-tool="pin" title="Pin dua body jadi satu (W)">📍 Pin</button>
+    <button data-tool="erase" title="Hapus body (E)">🗑 Hapus</button>
+    <button data-tool="cannon" title="Tembak meriam ke titik klik (C)">💣 Meriam</button>
+  </div>
+  <h2>Tantangan</h2>
+  <div class="row">
+    <button data-mode="free" class="wide">🏖️ Bebas</button>
+    <button data-mode="tower" class="wide">🗼 Menara Tertinggi (60 dtk)</button>
+    <button data-mode="bridge" class="wide">🌉 Jembatan</button>
+    <button data-mode="demolish" class="wide">💥 Runtuhkan (3 tembakan)</button>
+  </div>
+  <h2>Uji</h2>
+  <div class="row">
+    <button id="wrecking" class="wide" title="Gantung bola baja di rantai">🔗 Bola Penghancur</button>
+    <button id="launch-cart" class="wide" title="Luncurkan gerobak (mode Jembatan)">🛒 Luncurkan Gerobak</button>
+    <button id="wind-left" title="Tahan: tiup angin ke kiri (←)">🌬️ Angin ←</button>
+    <button id="wind-right" title="Tahan: tiup angin ke kanan (→)">Angin → 🌬️</button>
+  </div>
+  <label for="gravity">Gravitasi <span id="gravity-val">1.0×</span> (G = balik)</label>
+  <input id="gravity" type="range" min="0.5" max="2" step="0.1" value="1">
+  <div class="row" style="margin-top:8px">
+    <button id="snap-toggle" title="Snap ke grid 20px (tahan Shift saat spawn)">▦ Grid Snap</button>
+    <button id="sound-toggle" class="active" title="Suara">🔊 Suara</button>
+    <button id="clear" title="Bersihkan semua part">🧹 Bersihkan</button>
+  </div>
+  <h2>Cara main</h2>
+  <p style="font-size:12px;line-height:1.5;color:#c9b797;margin:4px 0">
+    Klik arena: spawn bentuk. Seret body: pindah, lepas sambil bergerak: lempar.
+    R: putar bentuk 15°. S: slow-mo. P: jeda. Klik kanan body tidak menghapus — pakai alat Hapus.
+  </p>
+</aside>
+<div id="stage"><canvas id="game" aria-label="TUMBLEWORKS: sandbox fisika. Bangun struktur dari balok, lalu uji dengan bola penghancur, angin, atau meriam."></canvas></div>
+<div id="hint">Klik arena untuk spawn. Seret body untuk lempar.</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
